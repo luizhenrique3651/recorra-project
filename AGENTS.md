@@ -82,48 +82,58 @@ Sempre pelo wrapper (`./gradlew`), nunca por `gradle`/`mvn` global.
 
 ## 6. Git
 
-O usuário controla o git.
+O usuário controla o que sai da máquina; o maestro faz os commits.
 
 - **Agentes podem criar branch** para a task (a partir da `develop`, com o nome do roadmap §3.4).
-- **Agentes nunca commitam, dão push, fazem merge nem abrem PR**, nem com autorização implícita. Commit e PR são do usuário.
-- Ciclo de entrega: o agente conclui a task e deixa o trabalho na árvore, **avisa o usuário** e **sugere a mensagem de commit** (formato do roadmap §3.4, ex.: `feat(REC-002): ...`); os dois revisam juntos; o usuário commita e avisa. **Só então** começa a próxima task.
+- **Só o maestro (`maestro-recorra`) commita**: um commit por card, na branch do card, depois do **QA aprovado**
+  (que vem depois do APROVADO do tech lead e do WARNINGS OK).
+  - Com a identidade do `git config` do usuário (sem `--author`) e **sem trailer `Co-Authored-By`** ou outra atribuição.
+  - Mensagem no formato do roadmap §3.4, em português (ex.: `feat(REC-002): ...`).
+  - `./gradlew build` verde antes; arquivos adicionados **por nome**, nunca `git add -A` (nunca entram `.env`, `build/`,
+    `.kotlin/`, `*.log`, temporários).
+  - O commit leva o `docs/bancada/contexto.md` atualizado (§7).
+- **Os demais agentes nunca commitam.** Deixam o trabalho na árvore e avisam o maestro.
+- **Push, PR e merge são só do usuário**, nem com autorização implícita. Depois do commit, o maestro avisa o usuário com o
+  hash, a branch e o comando de push. **Só então** começa a próxima task, salvo pedido de lote (§6.1).
 - Instalar ferramentas na máquina: **peça antes**.
 
 ### 6.1 Execução em lote (várias tasks sem revisão intermediária)
 
-Quando o usuário pedir uma sequência (ex.: "execute do REC-002 ao REC-005"), cada task segue o fluxo completo (§4 + revisões), **na ordem**, e cada uma é construída sobre a anterior, sem commit:
+Quando o usuário pedir uma sequência (ex.: "execute do REC-010 ao REC-012"), cada task segue o fluxo completo (§4 + revisões), **na ordem**, e cada uma é construída sobre a anterior:
 
-1. Crie a branch da task (`switch -c` a partir da branch da task anterior; a primeira sai da `develop`).
-2. Implemente e passe pelas revisões até a task ficar pronta.
-3. **Tire o snapshot** da árvore, sem commit, guardado fora do repositório:
-   ```bash
-   S=~/.cache/egeon-recorra; mkdir -p $S
-   GIT_INDEX_FILE=$S/idx git read-tree HEAD && GIT_INDEX_FILE=$S/idx git add -A \
-     && GIT_INDEX_FILE=$S/idx git write-tree > $S/snap-rec-XXX && rm $S/idx
-   ```
-4. Siga para a próxima task com a árvore como está.
+1. Crie a branch da task (`git switch -c` a partir da branch da task anterior; a primeira sai da `develop`).
+2. Implemente e passe pelas revisões até a task ficar pronta (QA aprovado).
+3. O maestro commita a task na branch dela (regras do §6) e segue para a próxima.
 
-No fim, entregue ao usuário **um único bloco** com o commit de cada branch e a **ordem das PRs**:
+No fim, entregue ao usuário **um único bloco** com os pushes e a **ordem das PRs**:
 
 ```bash
 cd ~/Documents/recorraProject
-S=~/.cache/egeon-recorra
-git switch -C feature/REC-002-contracts-codegen develop
-git read-tree $(cat $S/snap-rec-002) && git commit -m "feat(REC-002): ..."
-git switch -C feature/REC-003-ci-github-actions
-git read-tree $(cat $S/snap-rec-003) && git commit -m "chore(REC-003): ..."
-# ... uma dupla de linhas por task, na ordem
-git status   # deve ficar limpo
+git push -u origin feature/REC-010-...
+git push -u origin feature/REC-011-...
+# ... uma linha por task, na ordem
 ```
 
 ```text
 PRs, nesta ordem (empilhadas):
-1. feature/REC-002-... -> develop
-2. feature/REC-003-... -> feature/REC-002-...  (ou -> develop, depois do merge da 1)
+1. feature/REC-010-... -> develop
+2. feature/REC-011-... -> feature/REC-010-...  (ou -> develop, depois do merge da 1)
 ```
 
 Regras do lote:
-- `git switch -C` em cima do HEAD atual não mexe na árvore. O `read-tree` troca só o índice, e com isso cada commit leva exatamente o estado da sua task.
-- O snapshot inclui tudo que não está no `.gitignore`. Antes de tirá-lo, confira o `git status` para que lixo de build (ex.: `build-logic/.kotlin/`) não entre no commit.
-- Os snapshots são objetos git soltos e o `git gc` os apaga depois de ~2 semanas. Por isso o usuário deve commitar o lote antes disso.
-- Se uma task falhar ou depender de decisão do usuário, **pare o lote ali** e entregue o bloco só até a última task pronta.
+- Antes de cada commit, confira o `git status` para que lixo de build (ex.: `build-logic/.kotlin/`) não entre.
+- Se uma task falhar ou depender de decisão do usuário, **pare o lote ali** e entregue o bloco só até a última task commitada.
+
+## 7. Bancada de agentes (Egeon)
+
+O fluxo de revisão do §4 roda numa bancada do Egeon Deck: maestro, dev, caçador de erros, três revisores, tech lead,
+revisor de warnings e QA.
+
+Bancada em outra máquina: o maestro recria tudo com [`docs/bancada/recriar-bancada.md`](docs/bancada/recriar-bancada.md)
+e retoma de onde parou com [`docs/bancada/contexto.md`](docs/bancada/contexto.md), que ele atualiza e commita **a cada
+tarefa commitada** (tudo o que é commitado viaja com o push, e o contexto junto).
+
+- Toda mudança na bancada (nó, papel, modelo, regra ou aresta) regenera o plano do `recriar-bancada.md` no mesmo ciclo.
+- Regra nova de trabalho dada pelo usuário ao maestro entra no "Manual do maestro" do `recriar-bancada.md` e, se valer
+  para todos os agentes, também aqui.
+- Para levar estes documentos a outro projeto: [`docs/bancada/replicar-docs-da-bancada.md`](docs/bancada/replicar-docs-da-bancada.md).
