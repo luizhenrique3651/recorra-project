@@ -114,6 +114,7 @@ O diferencial não é cadastro nem cashback (commodities), é a **recompra antec
 - `tecDoc/roadmap-desenvolvimento-sdd.md` — **o principal para o dev**: core de negócio + cards (instruções, critérios, cenários de teste, SP, NÃO FAZER).
 - `tecDoc/revisoes/2026-11-08-auditoria-produto-x-plano-tecnico.md` — auditoria do tech lead, aplicada no roadmap.
 - `docs/adr/` — ADR-0001 (contrato canônico, Aceita), ADR-0002 (Boot 4.1, Aceita), ADR-0003 (WhatsApp só oficial, Aceita), ADR-0004 (criptografia de PII, **Aceita**, Opção B), ADR-0005 (Qodana adiado até haver um servidor Docker dedicado, Aceita; retomada no REC-075).
+- `docs/bancada/` — bancada de agentes do Egeon: `recriar-bancada.md` (nós, papéis, regras, arestas e o manual do maestro) e `contexto.md` (onde o trabalho parou; atualizado a cada card commitado).
 
 **Fora do repositório (não estão em `tecDoc/`; existiam na fase anterior de documentação, em outro local):**
 - `desenho-tecnico-plataforma.md` / `.docx`, `plano-desenvolvimento-plataforma.md` / `.docx` — arquitetura, endpoints, casos de uso, pontos de função, precificação.
@@ -131,3 +132,5 @@ O diferencial não é cadastro nem cashback (commodities), é a **recompra antec
 > "Estou retomando o projeto **Recorra** (plataforma horizontal de inteligência de recompra, arquitetura driver-based / Ports & Adapters, monorepo Java/Spring). Anexo o `CONTEXTO-PROJETO.md` e o `roadmap-desenvolvimento-sdd.md`. Estamos no Sprint 0. Quero começar por [fechar a decisão X / montar o Sprint 0 / gerar o contrato canônico v0 / etc.]."
 
 Assim a nova janela parte com todo o contexto e sem a poluição do histórico.
+
+Com a bancada de agentes, o ponto de partida é o [`docs/bancada/contexto.md`](../docs/bancada/contexto.md): ele diz em que card o trabalho está.
