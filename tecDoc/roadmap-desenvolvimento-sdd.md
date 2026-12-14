@@ -259,7 +259,7 @@ Modelo: `main` (releases) + `develop` (integração) + `feature/REC-XXX-descrica
 ### REC-002 · [TASK] · 🔴 CRITICAL · 5 SP · EP-03
 **Esqueleto do `contracts` com geração de código a partir de schema**
 
-*Auditoria: D3. Reescrito conforme a ADR-0001 (JSON Schema como fonte única; um só gerador).*
+*Auditoria: D3. Reescrito conforme a ADR-0001 (JSON Schema como fonte única; um só gerador). Estado: concluído — PR #2 (`9a10307`).*
 
 **Descrição.** O contrato canônico é a fonte da verdade sobre o fio entre core e drivers. Deve ser definido como **JSON Schema** e as classes Java **geradas** no build — nunca escritas à mão.
 
@@ -290,7 +290,7 @@ Modelo: `main` (releases) + `develop` (integração) + `feature/REC-XXX-descrica
 ### REC-003 · [TASK] · 🔴 CRITICAL · 5 SP · EP-01
 **PostgreSQL + Flyway + Testcontainers + métricas + CI por path**
 
-*Auditoria: C4 (logging saiu para o REC-005), D7 (RestTestClient), ADR-0001 item 3 (validação de schemas no CI).*
+*Auditoria: C4 (logging saiu para o REC-005), D7 (RestTestClient), ADR-0001 item 3 (validação de schemas no CI). Estado: concluído — PR #3 (`86bcd36`).*
 
 **Descrição.** Infra de persistência, baseline de schema, base de testes de integração e pipeline que só rebuilda o que mudou.
 
@@ -327,6 +327,8 @@ Modelo: `main` (releases) + `develop` (integração) + `feature/REC-XXX-descrica
 ### REC-004 · [TASK] · 🟠 HIGH · 5 SP · EP-04
 **Base do `driver-sdk` + regras ArchUnit**
 
+*Estado: concluído — PR #4 (`b294993`).*
+
 **Descrição.** Kit reaproveitável para escrever qualquer driver rapidamente, e as regras de arquitetura que impedem o vazamento core↔driver.
 
 **Instruções de desenvolvimento.**
@@ -350,7 +352,7 @@ Modelo: `main` (releases) + `develop` (integração) + `feature/REC-XXX-descrica
 ### REC-005 · 🆕 [TASK] · 🔴 CRITICAL · 5 SP · EP-01
 **Logging, rastreabilidade e mascaramento de PII (obrigatório desde o S0)**
 
-*Auditoria: C4. Absorve o item "Logback JSON com MDC" que estava no REC-003. O REC-072 passa a **verificar** o mascaramento, não a introduzi-lo.*
+*Auditoria: C4. Absorve o item "Logback JSON com MDC" que estava no REC-003. O REC-072 passa a **verificar** o mascaramento, não a introduzi-lo. Estado: concluído — PR #5 (`739fbc6`).*
 
 **Descrição.** A PII entra no S2; o mascaramento não pode esperar o S9. Este card entrega a base de logs do monorepo: estruturados, rastreáveis de ponta a ponta (driver → transporte/outbox → core → WhatsApp) e sem PII.
 
