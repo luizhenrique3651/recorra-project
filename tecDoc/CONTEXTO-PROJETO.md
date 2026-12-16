@@ -129,7 +129,7 @@ O diferencial não é cadastro nem cashback (commodities), é a **recompra antec
 
 ## 9. Como retomar numa nova sessão (sugestão de primeira mensagem)
 
-> "Estou retomando o projeto **Recorra** (plataforma horizontal de inteligência de recompra, arquitetura driver-based / Ports & Adapters, monorepo Java/Spring). Anexo o `CONTEXTO-PROJETO.md` e o `roadmap-desenvolvimento-sdd.md`. Estamos no Sprint 0. Quero começar por [fechar a decisão X / montar o Sprint 0 / gerar o contrato canônico v0 / etc.]."
+> "Estou retomando o projeto **Recorra** (plataforma horizontal de inteligência de recompra, arquitetura driver-based / Ports & Adapters, monorepo Java/Spring). Anexo o `CONTEXTO-PROJETO.md` e o `roadmap-desenvolvimento-sdd.md`. O Sprint 0 está concluído; estamos no Sprint 1. Quero começar por [o card REC-XXX / fechar a decisão X / etc.]."
 
 Assim a nova janela parte com todo o contexto e sem a poluição do histórico.
 

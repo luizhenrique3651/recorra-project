@@ -28,31 +28,38 @@ etapa, a rodada e o que falta (o trabalho não commitado fica para trás) e acre
 > sem trailer; push, PR e merge são do usuário. As PRs vão para a `develop`: o "último commit" abaixo é o da `develop`,
 > mais o de cada branch que ainda espera merge.
 
-## Estado (atualizado em 2026-12-09, no Mac)
+## Estado (atualizado em 2026-12-14, no Mac)
 
-- `develop` em `abc3cc5` (merge da PR #4): **REC-004**, `driver-sdk` (cliente resiliente com Resilience4j, publisher,
-  poller incremental, receptor de webhook, `IdempotencyKey`) e o módulo `architecture-tests` (ArchUnit: core ↛ driver,
-  driver ↛ core, contrato neutro, SDK sem ERP, `common` neutro). Antes: **REC-003** (PR #3: Postgres 16 no compose, Flyway,
-  Testcontainers, Prometheus, CI por escopo com o job final `ci-ok`); `docs: ADR-0005` (Qodana adiado, card REC-075,
-  débitos de pré-deploy no REC-074); **REC-002** (contracts gerado do JSON Schema, gate de cobertura sem vacuidade);
-  **REC-001** (bootstrap do monorepo).
-- **REC-005** commitado em `739fbc6` na `feature/REC-005-logging-pii` (já no origin), **ainda fora da `develop`**: logs
-  JSON com `traceparent`/MDC, mascaramento de PII no appender, handler RFC 7807. Falta a PR/merge do usuário.
-- Com o merge do REC-005, o **Sprint 0 fecha** (REC-001 a REC-005). Próximo: **Sprint 1** — REC-019, REC-010, REC-011,
-  REC-012 e REC-016 (REC-014 e REC-015 já decididos e fora da conta).
-- ADRs até a **0005**; migrations até a **V0001** (`V0001__baseline.sql`, pgcrypto).
+- **Sprint 0 concluído** (REC-001 a REC-005), mas ainda com a `main` e a `develop` desalinhadas:
+  - `main` em `07cad67` (merge da PR #6): tem tudo, inclusive o **REC-005** (PR #5, `739fbc6`: logs JSON com
+    `traceparent`/MDC, mascaramento de PII no appender, handler RFC 7807) e os documentos da bancada (`f6455de`).
+  - `develop` em `f6455de`: tem tudo **menos o REC-005**. As PRs #5 e #6 foram mergeadas na `main`, não na `develop`.
+  - A branch `chore/contexto-bancada` (esta atualização) sai da `main`: a PR dela para a `develop` leva junto o REC-005
+    e alinha as duas.
+- Antes: **REC-004** (PR #4: `driver-sdk` com Resilience4j, publisher, poller, webhook, `IdempotencyKey`; módulo
+  `architecture-tests` com o ArchUnit); **REC-003** (PR #3: Postgres 16 no compose, Flyway, Testcontainers, Prometheus,
+  CI por escopo com o job final `ci-ok`); `docs: ADR-0005` (Qodana adiado, card REC-075, débitos de pré-deploy no REC-074);
+  **REC-002** (contracts gerado do JSON Schema); **REC-001** (bootstrap do monorepo).
+- Próximo: **Sprint 1** — REC-019, REC-010, REC-011, REC-012 e REC-016 (REC-014 e REC-015 já decididos e fora da conta).
+- ADRs até a **0005**; migrations até a **V0001** (`V0001__baseline.sql`, pgcrypto); specs até o **REC-005**.
 - Produção e staging: não existem (REC-074). CI: GitHub Actions nas PRs.
 - Stack local do Mac: Postgres do compose; os apps sobem sob demanda com `bootRun`. Sem dados reais.
-- Regra de commit mudou em 2026-12-09: o maestro commita cada card; o usuário faz push, PR e merge (AGENTS.md §6).
+- Regra de commit desde 2026-12-09: o maestro commita cada card; o usuário faz push, PR e merge (AGENTS.md §6).
 
 ## Em andamento
 
-Nada na esteira. A branch `chore/docs-bancada` traz estes documentos e a nova regra de commit.
+Nada na esteira.
 
 Pendências de operação com o usuário:
-- PR e merge do REC-005 (`feature/REC-005-logging-pii` → `develop`) e da `chore/docs-bancada`.
+- Push da `chore/contexto-bancada` e PR **para a `develop`** (não para a `main`); ela alinha a `develop` com a `main`.
+  Alternativa sem PR: `git switch develop && git merge --ff-only origin/main && git push origin develop`, e então esta
+  branch fica só com o próprio commit.
+- Conferir a **base de cada PR**: as cards vão para a `develop`; a `main` só recebe release.
 - No GitHub, marcar **só o `ci-ok`** como checagem obrigatória da `develop`.
-- `chore/agents-md` ficou sem commit próprio e pode ser apagada; as branches já mergeadas também.
+- Branches já mergeadas podem ser apagadas (local e origin): `chore/REC-003-persistencia-ci`, `chore/adr-0005-qodana`,
+  `chore/docs-bancada`, `chore/decisoes-sprint1-2`, `chore/roadmap-alinhamento-produto`, `feature/REC-001-bootstrap`,
+  `feature/REC-002-contracts`, `feature/REC-002-contracts-codegen`, `feature/REC-004-driver-sdk-archunit`,
+  `feature/REC-005-logging-pii`. A `chore/agents-md` é obsoleta e **não deve ser mergeada** (apagaria o `AGENTS.md` atual).
 - O `gh` desta máquina não está autenticado (o maestro não abre PR, mas não consegue nem consultá-las).
 
 ## Pendências e próximos passos
@@ -69,6 +76,7 @@ Pendências de operação com o usuário:
 - **REC-075 (Qodana)**: quando o usuário avisar que o servidor Docker dedicado está pronto; varre de uma vez os cards do
   REC-002 em diante.
 - `~/.cache/egeon-recorra/snap-*` (snapshots do lote antigo) já foram commitados e podem ser apagados da máquina.
+- `docs/bancada/recriar-bancada.md`: o plano foi reconferido em 2026-12-14 contra a bancada (`egeon plan` = "nada muda").
 
 ## Fatos que custaram caro descobrir
 
@@ -80,6 +88,8 @@ Pendências de operação com o usuário:
   daemon (comum depois de Bash em segundo plano). `/exit`, `claude daemon stop --any`, `claude --continue`.
 - Egeon: revisor pode fechar o laudo e não mandá-lo (o REC-005 ficou dias parado assim). Se um relatório atrasa, `egeon peek`.
 - Egeon: `egeon apply` que muda as regras da bancada reinicia todos os agentes, com a conversa mantida.
+- GitHub: PR empilhada cuja base é mergeada pode acabar apontando para a `main` (REC-005 e docs-bancada entraram na `main`,
+  não na `develop`). Confira a base antes do merge.
 - `/clear` e `/context` chegam a um agente com `printf '/clear\n' | egeon send recorraProject/<id>`; o uso da janela é
   100% − "Free space" − "Autocompact buffer".
 
@@ -88,4 +98,5 @@ Pendências de operação com o usuário:
 | Data | De → Para | Último commit | Observação |
 |---|---|---|---|
 | 2026-11-16 | Mac | `739fbc6` | Lote REC-003 → REC-005 aprovado; o usuário commitou e mergeou REC-003/004 (PRs #3 e #4) |
-| 2026-12-09 | Mac | (este) | Documentos da bancada (`recriar-bancada.md`, `contexto.md`); o maestro passa a commitar cada card |
+| 2026-12-09 | Mac | `f6455de` | Documentos da bancada (`recriar-bancada.md`, `contexto.md`); o maestro passa a commitar cada card |
+| 2026-12-14 | Mac | (este) | Contexto atualizado: Sprint 0 completo na `main`; `develop` sem o REC-005 até a PR desta branch |
